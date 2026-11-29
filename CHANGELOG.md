@@ -14,6 +14,15 @@ this project adheres to
   binding. The user PIN is supplied by a `PINFunc` callback invoked per
   signature and is never stored on the signer or included in any error, and the
   adapter logs nothing. (#325)
+- Add identifiable abort to FROST threshold signing: a failed round returns a
+  `*ContributionError` naming the participant whose contribution was invalid,
+  with `AbortEvidence` that `VerifyAbortEvidence` re-checks using only public
+  group data. Missing contributions and timeouts are reported separately as
+  `*UnavailableError` and are never accusations; a cancelled context returns its
+  error unchanged. `AddCommitment` and `AddSignatureShare` now take the
+  transport-authenticated sender ID, so a participant cannot frame another by
+  labeling a crafted contribution with the victim's identifier. This is a
+  breaking signature change for direct callers. (#571)
 - Add typed constants for the three authorized function types, with
   round-tripping to and from the SDK's enum, so callers can branch on a function
   type without reaching into the generated XDR names. An unrecognised value
